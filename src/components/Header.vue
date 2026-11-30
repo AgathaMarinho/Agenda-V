@@ -11,9 +11,9 @@
 
 <style scoped>
 
-    header {
-        color:#CCD6D9;
-        margin-bottom:25px;
-    }
+header {
+    color:#CCD6D9;
+    margin-bottom:25px;
+}
 
 </style>

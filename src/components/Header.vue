@@ -4,7 +4,7 @@
 <template>
 
     <header>
-        <h1>Quote generator</h1>
+        <h1>Gerador de citações</h1>
     </header>
 
 </template>

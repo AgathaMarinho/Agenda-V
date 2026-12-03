@@ -1,14 +1,18 @@
 <script setup>
+import {ref} from 'vue'
+//Adicionar rotação de frases
+const citacao = ref("First, solve the problem. Then, write the code.")
+const autor = ref("John Johnson")
 </script>
 
 <template>
 
     <main>
         <section>
-            <p>First, solve the problem. Then, write the code.</p>
-            <span>John Johnson</span>
+            <p>"{{ citacao }}"</p>
+            <span>~ {{ autor }}</span>
         </section>
-        <button>Another!</button>
+        <button>Outra!</button>
     </main>
 
 </template>
@@ -41,21 +45,9 @@ p {
     text-align:left;
 }
 
-p::before {
-    content: '"'
-}
-
-p::after {
-    content: '"'
-}
-
 span {
     align-self:end;
     color: #406473;
-}
-
-span::before {
-    content: "- "
 }
 
 button {

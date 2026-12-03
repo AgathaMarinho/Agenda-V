@@ -1,10 +1,12 @@
 <script setup>
+import {ref} from 'vue'
+const ano = new Date().getFullYear()
 </script>
 
 <template>
 
     <footer>
-        Created by <span>Professor Pickle</span> &copy; 2025
+        Criado por <span>Agatha Marinho</span> &copy; {{ ano }}
     </footer>
     
 </template>
@@ -20,7 +22,7 @@ footer {
 }
 
 span{
-    font-family: cursive;
+    font-family: KiwiSoda;
 }
 
 </style>

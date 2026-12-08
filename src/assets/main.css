@@ -1,3 +1,28 @@
+/*Esquema de cor*/
+:root{
+    --white: #f9feff;
+    --black: #010101;
+    --gray: #606060;
+    --l_blue: #25cddf;
+    --blue: #1a8fc9;
+    --d_blue: #2b617c;
+    --l_green: #73e35d;
+    --green: #41c312;
+    --d_green: #3e7c2b;
+    --l_yellow: #f9f775;
+    --yellow: rgb(255, 238, 0);
+    --d_yellow: rgb(250, 200, 0);
+    --l_red: #e35d5d;
+    --red: #ff0d0d;
+    --d_red: #cb1a1a;
+    --l_purple: #a75de3;
+    --purple: #8e1f9c;
+    --d_purple: #590578;
+    --l_orange: #ffb96d;
+    --orange: #ff8c00;
+    --d_orange: #f06400;
+}
+
 *{
     box-sizing: border-box;
     margin: 0;
@@ -5,8 +30,16 @@
 }
 
 body{
-    background-color:#406473;
-    font-family: sans-serif;
+    background-color: var(--d_blue);
+    font-family: 'sans-serif';
+
+    width: 100%;
+    height: 100vh;
+    
+    background-image: 
+        linear-gradient(to right, #3333337d 1px, transparent 1px),
+        linear-gradient(to bottom, #3333337d 1px, transparent 1px);
+    background-size: 4vh 4vh;
 }
 
 #app {

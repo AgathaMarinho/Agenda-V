@@ -13,13 +13,15 @@ const ano = new Date().getFullYear()
 
 <style scoped >
 footer {
-    position:fixed;
+    font-size: 1.5vh;
+    font-weight: bold;
+    position: fixed;
     bottom:0;
     align-self: end;
     text-align: center;
     color: var(--l_gray);
     opacity: 80%;
-    padding-bottom:8px;
+    padding:0.5vh 1vh;
 }
 
 span{

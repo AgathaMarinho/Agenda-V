@@ -12,8 +12,10 @@
 <style scoped>
 
 header {
-    color:#CCD6D9;
-    margin-bottom:25px;
+    position: fixed;
+    font-size: 2vh;
+    color:var(--l_gray);
+    margin:3vh;
 }
 
 </style>

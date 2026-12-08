@@ -1,11 +1,11 @@
 <script setup>
-
+import Main from '@/components/Main.vue';
+import Routing from '@/components/Routing.vue';
 </script>
 
 <template>
-adfgsdfgsf
+  <Main/>
 </template>
 
 <style scoped>
-
 </style>

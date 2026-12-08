@@ -20,10 +20,11 @@ const autor = ref("John Johnson")
 <style scoped>
 
 main {
-    background: #CCD6D9;
+    position:relative;
+    background: var(--l_gray);
     max-width:90%;
-    border-radius:0 15px 0 15px;
-    padding:35px;
+    border-radius:0 2vh 0 2vh;
+    padding:6vh;
     display:flex;
     flex-direction:column;
     align-items:center;
@@ -47,16 +48,16 @@ p {
 
 span {
     align-self:end;
-    color: #406473;
+    color: var(--d_blue);
 }
 
 button {
-    background:#406473;
+    background:var(--d_blue);
     color: white;
     padding:10px;
     border: 0;
     font-size:1.2rem;
-    border-radius:0 5px 0 5px;
+    border-radius:0 2vh 0 2vh;
     font-weight:bold;
     margin-top:20px;
     cursor:pointer;

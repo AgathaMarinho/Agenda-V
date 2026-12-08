@@ -2,16 +2,19 @@
 </script>
 
 <template>
-    <div class="nav">
-        <router-link to="/"> Home </router-link>
+    <div>
+        <router-link to="/"> Home </router-link> 
         <router-link to="/About"> About </router-link>
     </div>
+    <router-view/>
 </template>
 
 <style scoped>
 div {
+    position: sticky;
     font-family: 'KiwiSoda';
-    font-size: x-large;
-    padding: 2vw;
+    align-self: start;
+    font-size: 3vh;
+    padding: 3vh;
 }
 </style>

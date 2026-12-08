@@ -1,8 +1,8 @@
 /*Esquema de cor*/
 :root{
-    --white: #f9feff;
-    --black: #010101;
+    --l_gray: #cbcbcb;
     --gray: #606060;
+    --d_gray: #272727;
     --l_blue: #25cddf;
     --blue: #1a8fc9;
     --d_blue: #2b617c;

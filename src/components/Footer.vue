@@ -11,18 +11,19 @@ const ano = new Date().getFullYear()
     
 </template>
 
-<style scoped>
+<style scoped >
 footer {
     position:fixed;
-    margin: 0 auto;
     bottom:0;
-    text-align:center;
-    color:#CCD6D9;
-    padding-bottom:20px;
+    align-self: end;
+    text-align: center;
+    color: var(--l_gray);
+    opacity: 80%;
+    padding-bottom:8px;
 }
 
 span{
-    font-family: KiwiSoda;
+    font-family: 'KiwiSoda';
 }
 
 </style>

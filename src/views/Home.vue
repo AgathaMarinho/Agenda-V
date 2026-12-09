@@ -1,9 +1,12 @@
 <script setup>
 import Main from '@/components/Main.vue';
-import Routing from '@/components/Routing.vue';
+import Header from '@/components/Header.vue';
+import {titulo} from '@/components/export'
+titulo.value = 'Agenda-V'
 </script>
 
 <template>
+  <Header/>
   <Main/>
 </template>
 

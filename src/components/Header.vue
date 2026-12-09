@@ -1,10 +1,11 @@
 <script setup>
+import {titulo} from '@/components/export'
 </script>
 
 <template>
 
     <header>
-        <h1>Gerador de citações</h1>
+        <h1>{{ titulo }}</h1>
     </header>
 
 </template>
@@ -12,10 +13,14 @@
 <style scoped>
 
 header {
-    position: fixed;
-    font-size: 2vh;
+    min-width: 80%;
+    max-width: 80%;
+    position: relative;
+    text-align: center;
+    font-size: 3.5vh;
     color:var(--l_gray);
     margin:3vh;
+    font-family: 'KiwiSoda';
 }
 
 </style>

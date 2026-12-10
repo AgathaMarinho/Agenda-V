@@ -12,7 +12,8 @@ const ano = new Date().getFullYear()
 
 <style scoped >
 footer {
-    font-size: 1.5vh;
+    font-family: 'Poppins';
+    font-size: 1vh;
     font-weight: bold;
     position: fixed;
     bottom:0;
@@ -24,8 +25,8 @@ footer {
 }
 
 span{
-    font-family: 'KiwiSoda';
-    font-size: 1.8vh;
+    font-weight: bold;
+    font-size: 1.1vh;
 }
 
 </style>

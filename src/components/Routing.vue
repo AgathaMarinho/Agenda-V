@@ -3,9 +3,9 @@
 
 <template>
     <div>
-        <router-link to="/Tasks"> <img src="../../public/icon-calendar-96.png" alt="Tasks"> </router-link>
-        <router-link to="/"> <img src="../../public/icon-home-96.png" alt="Home"> </router-link>
-        <router-link to="/About"> <img src="../../public/icon-external-link-96.png" alt="About"> </router-link>
+        <router-link to="/Tasks"> <img src="/icon-calendar-96.png" alt="Tasks"> </router-link>
+        <router-link to="/"> <img src="/icon-home-96.png" alt="Home"> </router-link>
+        <router-link to="/About"> <img src="/icon-external-link-96.png" alt="About"> </router-link>
     </div> <!-- TROCAR PARA ICONS BOOTSTRAP (COR ALTERAVEL) -->
     <router-view/>
 </template>

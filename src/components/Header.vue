@@ -21,6 +21,7 @@ header {
     color:var(--l_gray);
     margin:3vh;
     font-family: 'KiwiSoda';
+    text-shadow: 0 0.5vh 2vh var(--d_gray);
 }
 
 </style>

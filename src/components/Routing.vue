@@ -19,20 +19,14 @@
 </template>
 
 <style scoped>
-/* AJUSTAR PARA QUE NÃO FIQUE TAPANDO NADA
-*{
-    z-index: 3;
-}
-*/
+/* AJUSTAR PARA QUE NÃO FIQUE TAPANDO NADA */
 
-svg:hover{ /* COLOCAR BRILHO DE ALGUMA FORMA*/
+svg:hover{
     transition-duration: 200ms;
     opacity: 100%;
     transform: scale(115%);
-    margin: 0 1.2vh 2.2vh;
+    margin: 0 1.2vh 2vh;
 }
-
-
 
 svg{
     border: 100px;
@@ -51,6 +45,5 @@ div {
     align-self: center;
     font-size: 3vh;
     padding: 3vh;
-
 }
 </style>

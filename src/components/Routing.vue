@@ -36,7 +36,6 @@ svg:hover{ /* COLOCAR BRILHO DE ALGUMA FORMA*/
 
 svg{
     border: 100px;
-    color: var(--l_gray);
     margin: 0.8vh;
     opacity: 30%;
     width: 6vh;

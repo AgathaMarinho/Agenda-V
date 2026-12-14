@@ -4,7 +4,7 @@ import {titulo} from '@/components/export'
 
 <template>
 
-    <header class="container col-12">
+    <header class="container col-12 row-1">
         <h1 class="font-destaque">{{ titulo }}</h1>
     </header>
 

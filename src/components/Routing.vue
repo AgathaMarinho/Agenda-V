@@ -49,7 +49,7 @@ div {
     margin: 1.5vh;
     max-width: fit-content;
     color: var(--l_gray);
-    position: absolute;
+    position: fixed;
     bottom: 0;
     align-self: center;
     font-size: 3vh;

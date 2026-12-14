@@ -1,11 +1,6 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-
-const width = ref(window.innerWidth)
-
-const updateWidth = () => {
-  width.value = window.innerWidth
-}
+import { width, updateWidth} from '@/components/export'
 
 onMounted(() => window.addEventListener('resize', updateWidth))
 onUnmounted(() => window.removeEventListener('resize', updateWidth))
@@ -17,6 +12,7 @@ const autor = ref("e provavelmente vou tirar essa parte")
 <template >
     <MobileMenu v-if="width < 768" />
     <DesktopMenu v-else />
+    
         <main :class="['container', width < 768 ? 'col-10' : 'col-8']">
             <section>
                 <p>"{{ citacao }}"</p>

@@ -1,19 +1,28 @@
 <script setup>
-import {ref} from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
+
+const width = ref(window.innerWidth)
+
+const updateWidth = () => {
+  width.value = window.innerWidth
+}
+
+onMounted(() => window.addEventListener('resize', updateWidth))
+onUnmounted(() => window.removeEventListener('resize', updateWidth))
 //Adicionar rotação de frases
 const citacao = ref("Isso vai ser uma menssagem de boas vindas")
 const autor = ref("e provavelmente vou tirar essa parte")
 </script>
 
-<template>
-
-    <main class="container col-6">
-        <section>
-            <p>"{{ citacao }}"</p>
-            <span>~ {{ autor }}</span>
-        </section>
-    </main>
-
+<template >
+    <MobileMenu v-if="width < 768" />
+    <DesktopMenu v-else />
+        <main :class="['container', width < 768 ? 'col-10' : 'col-8']">
+            <section>
+                <p>"{{ citacao }}"</p>
+                <span>~ {{ autor }}</span>
+            </section>
+        </main>
 </template>
 
 <style scoped>

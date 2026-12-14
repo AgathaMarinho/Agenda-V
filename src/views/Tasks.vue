@@ -1,18 +1,21 @@
 <script setup>
-import Header from '@/components/Header.vue'
+import {ref} from 'vue'
+const task_titulo = ref('titulo da tarefa')
+const task = ref('- algo que precisa ser feito')
+
 import {titulo} from '@/components/export'
 titulo.value = 'Tarefas'
+
+import Header from '@/components/Header.vue'
+
 
 </script>
 
 <template>
     <Header/>
     <div>
-        <ol>
-            <li>szrdtfygh</li>
-            <li>zsxdfghj</li>
-            <li>zxdcfghjdfghyrfgasdfghjASDF</li>
-        </ol>
+        <h4><u>{{ task_titulo }}</u></h4>
+        <p>{{ task }}</p>
     </div>
 </template>
 
@@ -27,5 +30,9 @@ div {
     flex-direction:column;
     align-items:center;
     gap:10px;
+}
+
+p{
+    text-align: left;
 }
 </style>

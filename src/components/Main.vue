@@ -1,13 +1,13 @@
 <script setup>
 import {ref} from 'vue'
 //Adicionar rotação de frases
-const citacao = ref("To sem criatividade para colocar algo no lugar por enquanto.")
-const autor = ref("Agatha Marinho")
+const citacao = ref("Isso vai ser uma menssagem de boas vindas")
+const autor = ref("e provavelmente vou tirar essa parte")
 </script>
 
 <template>
 
-    <main>
+    <main class="container col-6">
         <section>
             <p>"{{ citacao }}"</p>
             <span>~ {{ autor }}</span>
@@ -29,6 +29,7 @@ main {
     flex-direction:column;
     align-items:center;
     gap:10px;
+    max-height: 80vh;
 }
 
 section {

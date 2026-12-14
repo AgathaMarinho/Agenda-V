@@ -7,7 +7,7 @@ const autor = ref("e provavelmente vou tirar essa parte")
 
 <template>
 
-    <main>
+    <main class="container col-6">
         <section>
             <p>"{{ citacao }}"</p>
             <span>~ {{ autor }}</span>

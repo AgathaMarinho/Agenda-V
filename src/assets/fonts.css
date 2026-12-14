@@ -1,0 +1,16 @@
+/* font poppins*/
+@import url('https://googleapis.com');
+
+@font-face {
+  font-family: 'KiwiSoda';
+  src: url('./fonts/KiwiSoda.ttf') format('truetype');
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+}
+
+.font-destaque {
+  font-family: 'KiwiSoda', cursive, sans-serif;
+}

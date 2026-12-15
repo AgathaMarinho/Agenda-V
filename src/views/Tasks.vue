@@ -21,26 +21,6 @@ import Header from '@/components/Header.vue'
         <h4><u>{{ task_titulo }}</u></h4>
         <p>{{ task }}</p>
     </div>
-    <div :class="['container', width < 768 ? 'row-1, col-1' : 'row-1, col-10']">
-        <h4><u>{{ task_titulo }}</u></h4>
-        <p>{{ task }}</p>
-    </div>
-    <div :class="['container', width < 768 ? 'row-1, col-1' : 'row-1, col-10']">
-        <h4><u>{{ task_titulo }}</u></h4>
-        <p>{{ task }}</p>
-    </div>
-    <div :class="['container', width < 768 ? 'row-1, col-1' : 'row-1, col-10']">
-        <h4><u>{{ task_titulo }}</u></h4>
-        <p>{{ task }}</p>
-    </div>
-    <div :class="['container', width < 768 ? 'row-1, col-1' : 'row-1, col-10']">
-        <h4><u>{{ task_titulo }}</u></h4>
-        <p>{{ task }}</p>
-    </div>
-    <div :class="['container', width < 768 ? 'row-1, col-1' : 'row-1, col-10']">
-        <h4><u>{{ task_titulo }}</u></h4>
-        <p>{{ task }}</p>
-    </div>
 </template>
 
 <style scoped>

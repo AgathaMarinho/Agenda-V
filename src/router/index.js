@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Home from '@/views/Home.vue'
 import About from '@/views/About.vue'
 import Tasks from '@/views/Tasks.vue'
+import Login from '@/views/Login.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -20,6 +21,11 @@ const router = createRouter({
       path: '/tasks',
       name: 'tasks',
       component: Tasks
+    },
+    {
+      path: '/login',
+      name: 'login',
+      component: Login
     }
   ],
 })

@@ -18,6 +18,7 @@ const autor = ref("e provavelmente vou tirar essa parte")
                 <p>"{{ citacao }}"</p>
                 <span>~ {{ autor }}</span>
             </section>
+            <button><router-link to="/About">Informações adicionais</router-link></button>
         </main>
 </template>
 

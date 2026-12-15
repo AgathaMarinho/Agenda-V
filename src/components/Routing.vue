@@ -3,7 +3,7 @@
 
 <template>
     
-    <div class="container rol-12">
+    <div class="container col-12 row-3">
 
         <router-link to="/Tasks">
             <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-calendar-event" viewBox="0 0 16 16">

@@ -7,6 +7,7 @@ import {titulo} from '@/components/export'
 titulo.value = 'Tarefas'
 
 import Header from '@/components/Header.vue'
+import Tarefa from '@/components/Tarefa.vue'
 
 
 </script>
@@ -17,10 +18,7 @@ import Header from '@/components/Header.vue'
     
     <Header/> <!-- fazer as tarefas aparecerem aqui automaticamente (3 tarefas por linha no computador e só 1 no celular)-->
 
-    <div :class="['container', width < 768 ? 'row-1, col-1' : 'row-1, col-10']">
-        <h4><u>{{ task_titulo }}</u></h4>
-        <p>{{ task }}</p>
-    </div>
+    <Tarefa/>
 </template>
 
 <style scoped>

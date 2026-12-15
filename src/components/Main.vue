@@ -13,7 +13,7 @@ const autor = ref("e provavelmente vou tirar essa parte")
     <MobileMenu v-if="width < 768" />
     <DesktopMenu v-else />
     
-        <main :class="['container', width < 768 ? 'col-10' : 'col-8']">
+        <main :class="['container','row-2', width < 768 ? 'col-10' : 'col-8']">
             <section>
                 <p>"{{ citacao }}"</p>
                 <span>~ {{ autor }}</span>

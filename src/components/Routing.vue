@@ -55,6 +55,6 @@ div {
     bottom: 0;
     align-self: center;
     font-size: 3vh;
-    padding: 3vh;
+    padding-bottom: 1vh;
 }
 </style>

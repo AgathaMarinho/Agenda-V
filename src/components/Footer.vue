@@ -5,7 +5,7 @@ const ano = new Date().getFullYear()
 <template>
 
     <footer>
-        Criado por <span><a href="https://github.com/AgathaMarinho">Agatha Marinho</a></span> &copy; {{ ano }}
+        Criado por <span><a href="https://github.com/AgathaMarinho">Agatha Marinho Santos</a></span> &copy; {{ ano }}
     </footer>
     
 </template>

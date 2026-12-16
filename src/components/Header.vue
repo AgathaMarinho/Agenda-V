@@ -3,9 +3,10 @@ import {titulo} from '@/components/export'
 </script>
 
 <template>
-
-    <header class="container col-12 row-1">
-        <h1 class="font-destaque">{{ titulo }}</h1>
+    <header>
+        <div class="row justify-content-center"">
+            <h1 class="font-destaque col-12">{{ titulo }}</h1>
+        </div>
     </header>
 
 </template>

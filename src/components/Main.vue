@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 
 const API = import.meta.env.VITE_API_URL // use o nome da variável que cadastrou na Vercel
-const horario = new Date().getHours
+const horario = new Date().getHours()
 
 function set_turno() {
   if (horario < 5) return 'Boa madrugada'

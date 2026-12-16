@@ -66,10 +66,10 @@ p {
   font-style: italic;
   font-size: 2rem;
 }
-/*
-.botao{ /* por algum motivo o botão só fica branco assim, mesmo estando no mais.css
+
+.botao{ /* por algum motivo o botão só fica branco assim, mesmo estando no mais.css */
   color: white;
-}*/
+}
 
 span {
   color: var(--d_blue);

@@ -9,22 +9,28 @@ const info = ref('Essa plataforma foi criada com objetivo de ajudar todos aquele
 
 <template>
     <Header/>
-        <div class="container position-absolute top-50 start-50 translate-middle">
-            <h5>{{ info }}</h5>
-            <h7>(Ainda em fase de desenvolvimento)</h7>
-            <br><br>
-            <h5 class="font-destaque">clique no livro abaixo para voltar ao menu inicial</h5>
+        <div class="container position-relative mt-4">
+            <div class="row">
+                <div class="col-1 col-md-3"></div>
+                <div class="col-10 col-md-6">
+                    <h5>{{ info }}</h5>
+                    <h7>(Ainda em fase de desenvolvimento)</h7>
+                    <br><br>
+                    <h5 class="font-destaque">clique no livro abaixo para voltar ao menu inicial</h5>
+                <div class="col-1 col-md-3"></div>
+                </div>
+            </div>
         </div>
         
 </template>
 
 <style scoped>
 
-div{
+.container{
     position: relative;
+    display: flex;
+    justify-content: center;
     color: var(--l_gray);
-    min-width: 50%;
-    max-width:60%;
     justify-content: center;
     text-align: center;
 }

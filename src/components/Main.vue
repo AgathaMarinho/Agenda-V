@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 
-const API = import.meta.env.VITE_API_URL // use o nome da variável que cadastrou na Vercel
+const API = import.meta.env.VITE_API_URL 
 const horario = new Date().getHours()
 const smallTalkChance = ['Como você está?', 'Começou algo novo ultimamente?', 'Tudo vai dar certo!', 'Com o tempo você pega o ritmo.']
 
@@ -43,13 +43,16 @@ onMounted(async () => {
 const citacao = computed(() =>
   nome.value ? `${saudacao}, ${nome.value}! ${smallTalk}` : `${saudacao}! ${smallTalk}`
 )
+const olaDenovo = computed(() =>
+  `~ Bem vinde novamente, ${nome.value}!`
+)
 </script>
 
 <template>
   <main class="container col-10 col-md-8 bloco">
     <p>{{ citacao }}</p>
-    <span v-if="!nome" class="d-block text-end">~ Realize o login para aproveitar a plataforma</span>
-    <span v-if="nome" class="d-block text-end">~ Bem</span>
+    <span v-if="!nome" class="d-block text-end"><u>~ Realize o login para aproveitar a plataforma</u></span>
+    <span v-if="nome" class="d-block text-end">{{ olaDenovo }}</span>
 
     <div class="row g-2 mt-4 justify-content-center">
         <div class="col-md-1"><!-- é só um espaçador--></div>

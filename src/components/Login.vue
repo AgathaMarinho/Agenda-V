@@ -1,54 +1,129 @@
 <script setup>
-import { ref, onMounted, onActivated } from 'vue'   
+import { ref, watch, onMounted, onActivated } from 'vue'
+import { useRouter } from 'vue-router'
+import { titulo } from '@/components/export'
 
-const signIn = ref(false)
+const router = useRouter()
+const API = import.meta.env.VITE_API_URL // mesmo nome da variável cadastrada na Vercel
+
+const signIn = ref(false) // false = entrar | true = registrar
+const nome = ref('')
+const email = ref('')
+const senha = ref('')
+const erro = ref('')
+const carregando = ref(false)
+
+function resetar() {
+  signIn.value = false
+  nome.value = ''
+  email.value = ''
+  senha.value = ''
+  erro.value = ''
+}
 
 // Executa toda vez que o componente é criado na tela
-onMounted(() => {
-  signIn.value = false
-})
-
+onMounted(resetar)
 // Executa toda vez que o componente volta de um cache (<KeepAlive>)
-onActivated(() => {
-  signIn.value = false
-})
+onActivated(resetar)
+
+// Muda o título da página e limpa o erro ao alternar entre entrar e registrar
+watch(signIn, (registrando) => {
+  titulo.value = registrando ? 'Sign-in' : 'Login'
+  erro.value = ''
+}, { immediate: true })
+
+async function chamar(rota, corpo) {
+  const r = await fetch(`${API}${rota}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(corpo),
+  })
+  const dados = await r.json().catch(() => ({}))
+  return { ok: r.ok, status: r.status, dados }
+}
+
+function mensagem(status, cadastro) {
+  if (status === 429) return 'Muitas tentativas. Aguarde alguns minutos.'
+  if (cadastro && status === 409) return 'Este email já está cadastrado.'
+  if (cadastro && status === 400) {
+    return 'Dados inválidos. Confira o nome (2 a 50 caracteres), o email e a senha (mínimo de 8).'
+  }
+  if (!cadastro && status === 401) return 'Email ou senha incorretos.'
+  return 'Algo deu errado. Tente novamente.'
+}
+
+async function enviar() {
+  if (carregando.value) return
+  erro.value = ''
+  carregando.value = true
+
+  try {
+    if (signIn.value) {
+      const cadastro = await chamar('/usuarios', {
+        nome: nome.value,
+        email: email.value,
+        senha: senha.value,
+      })
+      if (!cadastro.ok) {
+        erro.value = mensagem(cadastro.status, true)
+        return
+      }
+    }
+
+    // depois de registrar, já entra automaticamente
+    const login = await chamar('/auth/login', { email: email.value, senha: senha.value })
+    if (!login.ok) {
+      erro.value = mensagem(login.status, false)
+      return
+    }
+
+    localStorage.setItem('token', login.dados.token)
+    router.push('/')
+  } catch {
+    erro.value = 'Sem conexão com o servidor. Tente novamente.'
+  } finally {
+    carregando.value = false
+  }
+}
 </script>
 
 <template>
-    <!--
-    AINDA PRECISA FAZER O TITULO DA PÁGINA MUDAR PARA SIGN-IN QUANDO NECESSÁRIO
-    AINDA PRECISA FAZER O TITULO DA PÁGINA MUDAR PARA SIGN-IN QUANDO NECESSÁRIO
-    AINDA PRECISA FAZER O TITULO DA PÁGINA MUDAR PARA SIGN-IN QUANDO NECESSÁRIO
-    AINDA PRECISA FAZER O TITULO DA PÁGINA MUDAR PARA SIGN-IN QUANDO NECESSÁRIO
-    AINDA PRECISA FAZER O TITULO DA PÁGINA MUDAR PARA SIGN-IN QUANDO NECESSÁRIO
-    AINDA PRECISA FAZER O TITULO DA PÁGINA MUDAR PARA SIGN-IN QUANDO NECESSÁRIO
-    AINDA PRECISA FAZER O TITULO DA PÁGINA MUDAR PARA SIGN-IN QUANDO NECESSÁRIO
-    AINDA PRECISA FAZER O TITULO DA PÁGINA MUDAR PARA SIGN-IN QUANDO NECESSÁRIO
-    AINDA PRECISA FAZER O TITULO DA PÁGINA MUDAR PARA SIGN-IN QUANDO NECESSÁRIO
-    AINDA PRECISA FAZER O TITULO DA PÁGINA MUDAR PARA SIGN-IN QUANDO NECESSÁRIO
-    AINDA PRECISA FAZER O TITULO DA PÁGINA MUDAR PARA SIGN-IN QUANDO NECESSÁRIO
-    AINDA PRECISA FAZER O TITULO DA PÁGINA MUDAR PARA SIGN-IN QUANDO NECESSÁRIO
-    -->
     <div class="container bloco col-10 col-md-6 justify-content-center">
-        <form action="" method="get">
-            <div v-if="signIn == true" class="row">
+        <form @submit.prevent="enviar">
+            <div v-if="signIn" class="row">
                 <label for="nome">Nome:</label>
-                <input type="text" name="Nome" id="nome">
+                <input v-model.trim="nome" type="text" name="Nome" id="nome" autocomplete="name" maxlength="50" required>
             </div>
             <div class="row">
                 <label for="email">Email:</label>
-                <input type="email" name="Email" id="email">
+                <input v-model.trim="email" type="email" name="Email" id="email" autocomplete="email" required>
             </div>
             <div class="row">
                 <label for="senha">Senha:</label>
-                <input type="password" name="Senha" id="senha">
-                <p v-if="signIn == true">* <u>Precisa de pelo menos 8 caracteres</u></p>
+                <input
+                    v-model="senha"
+                    type="password"
+                    name="Senha"
+                    id="senha"
+                    :autocomplete="signIn ? 'new-password' : 'current-password'"
+                    :minlength="signIn ? 8 : undefined"
+                    maxlength="72"
+                    required
+                >
+                <p v-if="signIn">* <u>Precisa de pelo menos 8 caracteres</u></p>
             </div>
+
+            <p v-if="erro" class="erro" role="alert">{{ erro }}</p>
+
             <div class="row justify-content-center">
-                <p v-if="signIn == false"><!-- só pra manter o espaçamento--></p>
+                <p v-if="!signIn"><!-- só pra manter o espaçamento--></p>
                 <div class="col-md-3"></div>
-                <button v-if="signIn == false" class="botao d-block text-center col-10 col-md-6" id="login">Entrar</button>
-                <button v-if="signIn == true" class="botao d-block text-center col-10 col-md-6" id="signin">Registrar</button>
+                <button v-if="!signIn" type="submit" :disabled="carregando" class="botao d-block text-center col-10 col-md-6" id="login">
+                    {{ carregando ? 'Aguarde...' : 'Entrar' }}
+                </button>
+                <button v-else type="submit" :disabled="carregando" class="botao d-block text-center col-10 col-md-6" id="signin">
+                    {{ carregando ? 'Aguarde...' : 'Registrar' }}
+                </button>
                 <div class="col-md-3"></div>
             </div>
         </form>
@@ -56,10 +131,9 @@ onActivated(() => {
             <button type="button" @click="signIn = !signIn" class="btn btn-link" id="submit">
                 {{ signIn ? 'Já tem uma conta? Entre aqui' : 'Clique aqui caso não tenha registrado uma conta' }}
             </button>
-            <button v-if="signIn == false" class="btn btn-link">Esqueci minha senha</button> <!-- falta fazer essa parte funcionar -->
+            <button v-if="!signIn" type="button" class="btn btn-link">Esqueci minha senha</button> <!-- falta fazer essa parte funcionar -->
         </div>
     </div>
-    
 </template>
 
 <style scoped>
@@ -84,10 +158,21 @@ button{
     border-style: none;
 }
 
+button:disabled{
+    opacity: 60%;
+    cursor: wait;
+}
+
 p{
     color: var(--d_gray);
     opacity: 70%;
     font-size: 1.8vh;
     padding-top: 1vh;
+}
+
+.erro{
+    color: var(--d_red);
+    opacity: 100%;
+    font-weight: bold;
 }
 </style>

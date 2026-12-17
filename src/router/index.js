@@ -20,7 +20,8 @@ const router = createRouter({
     {
       path: '/tasks',
       name: 'tasks',
-      component: Tasks
+      component: Tasks,
+      meta: { exigeLogin: true }
     },
     {
       path: '/login',
@@ -28,6 +29,15 @@ const router = createRouter({
       component: Login
     }
   ],
+})
+
+router.beforeEach((to) => {
+  const logado = !!localStorage.getItem('token')
+
+  if (to.meta.exigeLogin && !logado) {
+    alert('Você precisa fazer login para acessar esta página.')
+    return { path: '/Login', query: { voltar: to.fullPath } }
+  } 
 })
 
 export default router

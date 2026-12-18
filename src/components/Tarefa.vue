@@ -1,9 +1,18 @@
 <script setup>
-import { ref, watch, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 
-defineProps({
+const props = defineProps({
   titulo: { type: String, required: true },
   descricao: { type: String, default: '' },
+  agendado: { type: String, default: null }, // data ISO vinda da API (agendado_para)
+})
+
+// "18/12/2026 14:00" no fuso do navegador; vazio se não houver data
+const dataFormatada = computed(() => {
+  if (!props.agendado) return ''
+  const d = new Date(props.agendado)
+  if (Number.isNaN(d.getTime())) return ''
+  return d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 })
 
 const aberto = ref(false)
@@ -40,6 +49,8 @@ onBeforeUnmount(() => {
   >
     <h4 class="titulo"><u>{{ titulo }}</u></h4>
     <p class="descricao">{{ descricao }}</p>
+    <!-- sempre ocupa a linha, para os cards terem a mesma altura com ou sem data -->
+    <small class="data" :title="dataFormatada && `Agendado para ${dataFormatada}`">{{ dataFormatada }}</small>
 
     <Teleport to="body">
       <div v-if="aberto" class="overlay" @click.self="fechar">
@@ -47,6 +58,7 @@ onBeforeUnmount(() => {
           <button class="fechar" @click="fechar" aria-label="Fechar">&times;</button>
           <h4 class="modal-titulo"><u>{{ titulo }}</u></h4>
           <p class="modal-descricao">{{ descricao || 'Sem descrição.' }}</p>
+          <p v-if="dataFormatada" class="modal-data">Agendado para {{ dataFormatada }}</p>
         </div>
       </div>
     </Teleport>
@@ -89,7 +101,7 @@ onBeforeUnmount(() => {
 
 /* Descrição: altura fixa + corte com "..." */
 .descricao {
-  --linhas: 4;
+  --linhas: 3;
   line-height: 1.4em;
   height: calc(var(--linhas) * 1.4em);
   margin: 0;
@@ -106,6 +118,17 @@ onBeforeUnmount(() => {
   .descricao {
     --linhas: 6;
   }
+}
+
+/* Data agendada: canto inferior direito, pequena */
+.data {
+  align-self: flex-end;
+  margin-top: auto;
+  min-height: 1.2em;
+  font-size: 0.75rem;
+  line-height: 1.2em;
+  opacity: 0.75;
+  white-space: nowrap;
 }
 
 /* ---------- Modal ---------- */
@@ -141,6 +164,14 @@ onBeforeUnmount(() => {
   text-align: left;
   margin: 0;
   white-space: pre-wrap; /* mantém as quebras de linha do texto original */
+}
+
+/* Data agendada na versão detalhada: canto inferior direito, tamanho mediano */
+.modal-data {
+  text-align: right;
+  margin: 2vh 0 0;
+  font-size: 1.1rem;
+  opacity: 0.8;
 }
 
 .fechar {

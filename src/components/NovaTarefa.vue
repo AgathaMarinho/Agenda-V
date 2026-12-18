@@ -98,24 +98,31 @@ async function salvar() {
 
     <Teleport to="body">
       <div v-if="aberto" class="overlay" @click.self="fechar">
-        <form class="modal-tarefa" role="dialog" aria-modal="true" @submit.prevent="salvar">
+        <form class="modal-tarefa bloco" role="dialog" aria-modal="true" @submit.prevent="salvar">
           <button type="button" class="fechar" @click="fechar" aria-label="Fechar">&times;</button>
           <h4 class="modal-titulo"><u>Nova tarefa</u></h4>
 
-          <label for="nt-titulo">Título:</label>
-          <input id="nt-titulo" v-model="titulo" type="text" minlength="2" maxlength="50" required>
-
-          <label for="nt-descricao">Descrição (opcional):</label>
-          <textarea id="nt-descricao" v-model="descricao" rows="4" maxlength="1000"></textarea>
-
-          <label for="nt-data">Agendar para (opcional):</label>
-          <input id="nt-data" v-model="agendado" type="datetime-local">
+          <div class="row">
+            <label for="nt-titulo">Título:</label>
+            <input id="nt-titulo" v-model="titulo" type="text" minlength="2" maxlength="50" required>
+            <p>* <u>De 2 a 50 caracteres</u></p>
+          </div>
+          <div class="row">
+            <label for="nt-descricao">Descrição (opcional):</label>
+            <textarea id="nt-descricao" v-model="descricao" rows="4" maxlength="1000"></textarea>
+          </div>
+          <div class="row">
+            <label for="nt-data">Agendar para (opcional):</label>
+            <input id="nt-data" v-model="agendado" type="datetime-local">
+          </div>
 
           <p v-if="erro" class="erro" role="alert">{{ erro }}</p>
 
-          <button type="submit" :disabled="enviando" class="botao d-block text-center">
-            {{ enviando ? 'Salvando...' : 'Salvar' }}
-          </button>
+          <div class="row justify-content-center">
+            <button type="submit" :disabled="enviando" class="botao d-block text-center col-10 col-md-6">
+              {{ enviando ? 'Salvando...' : 'Salvar' }}
+            </button>
+          </div>
         </form>
       </div>
     </Teleport>
@@ -170,51 +177,67 @@ async function salvar() {
 
 .modal-tarefa {
   position: relative;
-  background: var(--l_gray, #eee);
-  border-radius: 0 2vh 0 2vh;
-  padding: 5vh 3vh 3vh;
   width: 100%;
   max-width: 600px;
   max-height: 85vh;
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 1vh;
+  overflow-wrap: anywhere;
 }
 
 .modal-titulo {
   text-align: center;
-  margin: 0 0 1vh;
+  margin: 0 0 2vh;
 }
 
-.modal-tarefa input,
-.modal-tarefa textarea {
-  background: white;
-  border: 1px solid var(--gray, #888);
+/* ---- mesmo estilo do formulário de login ---- */
+.row {
+  padding-bottom: 1vh;
+}
+
+input,
+textarea {
+  background: var(--l_gray);
   border-radius: 0 2vh 0 2vh;
-  padding: 1vh 1.5vh;
-  width: 100%;
+  border-color: white;
+  transition: transform 0.2s;
 }
 
-.modal-tarefa textarea {
+input {
+  height: 4.8vh;
+}
+
+textarea {
+  min-height: 12vh;
+  padding: 1vh;
   resize: vertical;
 }
 
-.modal-tarefa .botao {
-  border: none;
-  margin-top: 1vh;
-  width: 100%;
+input:hover,
+textarea:hover {
+  transform: scale(1.01);
 }
 
-.modal-tarefa .botao:disabled {
+button {
+  border-style: none;
+}
+
+button:disabled {
   opacity: 60%;
   cursor: wait;
 }
 
-.erro {
-  color: var(--d_red, #cb1a1a);
-  font-weight: bold;
+p {
+  color: var(--d_gray);
+  opacity: 70%;
+  font-size: 1.8vh;
+  padding-top: 1vh;
   margin: 0;
+}
+
+.erro {
+  color: var(--d_red);
+  opacity: 100%;
+  font-weight: bold;
 }
 
 .fechar {

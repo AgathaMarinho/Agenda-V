@@ -61,7 +61,7 @@ onMounted(async () => {
         </div>
 
         <div v-for="t in tarefas" :key="t.id" class="col-6 col-md-4">
-          <Tarefa :titulo="t.titulo" :descricao="t.descricao" />
+          <Tarefa :titulo="t.titulo" :descricao="t.descricao" :agendado="t.agendado_para" />
         </div>
       </div>
 

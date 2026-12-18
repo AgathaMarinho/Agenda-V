@@ -40,9 +40,6 @@ onMounted(async () => {
 </script>
 
 <template>
-  <MobileMenu v-if="width < 768" />
-  <DesktopMenu v-else />
-
   <Header />
 
   <div class="lista">
@@ -50,7 +47,6 @@ onMounted(async () => {
     <p v-else-if="erro">{{ erro }}</p>
     <p v-else-if="!tarefas.length">Você ainda não tem tarefas.</p>
 
-    <!-- celular: 2 por linha (col-6) | computador: 3 por linha (col-md-4) -->
     <div v-else class="row g-2">
       <div v-for="t in tarefas" :key="t.id" class="col-6 col-md-4">
         <Tarefa :titulo="t.titulo" :descricao="t.descricao" />

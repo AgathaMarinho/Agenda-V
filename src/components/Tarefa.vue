@@ -7,8 +7,8 @@ defineProps({
 
 <template>
   <div class="a h-100">
-    <h4><u>{{ titulo }}</u></h4>
-    <p v-if="descricao">{{ descricao }}</p>
+    <h4 class="titulo"><u>{{ titulo }}</u></h4>
+    <p class="descricao">{{ descricao }}</p>
   </div>
 </template>
 
@@ -30,8 +30,39 @@ defineProps({
   }
 }
 
-p {
-  text-align: left;
+/* Título: sempre 2 linhas de altura */
+.titulo {
+  --linhas: 2;
+  line-height: 1.2em;
+  height: calc(var(--linhas) * 1.2em);
   margin: 0;
+  text-align: center;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--linhas);
+  line-clamp: var(--linhas);
+  overflow: hidden;
+}
+
+/* Descrição: altura fixa + corte com "..." */
+.descricao {
+  --linhas: 4; /* telas menores: 3 linhas + a 4ª com "..." */
+  line-height: 1.4em;
+  height: calc(var(--linhas) * 1.4em);
+  margin: 0;
+  text-align: left;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--linhas);
+  line-clamp: var(--linhas);
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .descricao {
+    --linhas: 6; /* desktop: 5 linhas + a 6ª com "..." */
+  }
 }
 </style>

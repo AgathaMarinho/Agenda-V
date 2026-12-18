@@ -91,15 +91,13 @@ async function salvar() {
     @keydown.enter="abrir"
   >
     <span class="mais">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-        <path d="M12 5v14M5 12h14" />
-      </svg>
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
     </span>
 
     <Teleport to="body">
       <div v-if="aberto" class="overlay" @click.self="fechar">
         <form class="modal-tarefa bloco" role="dialog" aria-modal="true" @submit.prevent="salvar">
-          <button type="button" class="fechar" @click="fechar" aria-label="Fechar">&times;</button>
+          <button type="button" class="fechar" @click="fechar" aria-label="Fechar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
           <h4 class="modal-titulo"><u>Nova tarefa</u></h4>
 
           <div class="row">
@@ -116,11 +114,14 @@ async function salvar() {
             <input id="nt-data" v-model="agendado" type="datetime-local">
           </div>
 
-          <p v-if="erro" class="erro" role="alert">{{ erro }}</p>
+          <p v-if="erro" class="erro" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>{{ erro }}
+          </p>
 
           <div class="row justify-content-center">
             <button type="submit" :disabled="enviando" class="botao d-block text-center col-10 col-md-6">
-              {{ enviando ? 'Salvando...' : 'Salvar' }}
+              <template v-if="enviando">Salvando...</template>
+              <template v-else><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Salvar</template>
             </button>
           </div>
         </form>
@@ -158,9 +159,9 @@ async function salvar() {
   justify-content: center;
 }
 
-.mais svg {
-  width: 60%;
-  height: 60%;
+.mais i {
+  font-size: 2.8rem;
+  line-height: 1;
 }
 
 /* ---------- Modal ---------- */
@@ -246,7 +247,7 @@ p {
   right: 1.5vh;
   background: none;
   border: none;
-  font-size: 2rem;
+  font-size: 1.3rem;
   line-height: 1;
   cursor: pointer;
 }

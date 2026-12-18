@@ -1,9 +1,10 @@
 <script setup>
 import { ref, watch, onMounted, onActivated } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { titulo } from '@/components/export'
 
 const router = useRouter()
+const route = useRoute()
 const API = import.meta.env.VITE_API_URL // mesmo nome da variável cadastrada na Vercel
 
 const signIn = ref(false) // false = entrar | true = registrar
@@ -78,7 +79,12 @@ async function enviar() {
     }
 
     localStorage.setItem('token', login.dados.token)
-    router.push('/')
+
+    // volta para a página que exigiu login (ex.: /Tasks); só aceita caminhos internos
+    const voltar = route.query.voltar
+    const destino =
+      typeof voltar === 'string' && voltar.startsWith('/') && !voltar.startsWith('//') ? voltar : '/'
+    router.push(destino)
   } catch {
     erro.value = 'Sem conexão com o servidor. Tente novamente.'
   } finally {
@@ -113,16 +119,20 @@ async function enviar() {
                 <p v-if="signIn">* <u>Precisa de pelo menos 8 caracteres</u></p>
             </div>
 
-            <p v-if="erro" class="erro" role="alert">{{ erro }}</p>
+            <p v-if="erro" class="erro" role="alert">
+              <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ erro }}
+            </p>
 
             <div class="row justify-content-center">
                 <p v-if="!signIn"><!-- só pra manter o espaçamento--></p>
                 <div class="col-md-3"></div>
                 <button v-if="!signIn" type="submit" :disabled="carregando" class="botao d-block text-center col-10 col-md-6" id="login">
-                    {{ carregando ? 'Aguarde...' : 'Entrar' }}
+                  <template v-if="carregando">Aguarde...</template>
+                  <template v-else><i class="bi bi-box-arrow-in-right me-1"></i>Entrar</template>
                 </button>
                 <button v-else type="submit" :disabled="carregando" class="botao d-block text-center col-10 col-md-6" id="signin">
-                    {{ carregando ? 'Aguarde...' : 'Registrar' }}
+                  <template v-if="carregando">Aguarde...</template>
+                  <template v-else><i class="bi bi-person-plus me-1"></i>Registrar</template>
                 </button>
                 <div class="col-md-3"></div>
             </div>

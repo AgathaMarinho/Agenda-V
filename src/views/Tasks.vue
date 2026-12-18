@@ -12,19 +12,30 @@ const tarefas = ref([])
 const carregando = ref(true)
 const erro = ref('')
 
-// a tarefa recém-criada entra logo depois do bloco "+"
+// Adiciona a tarefa recém-criada no início da lista.
 function adicionar(nova) {
   tarefas.value.unshift(nova)
 }
 
-// troca na lista a tarefa que acabou de ser editada
+// Atualiza na lista a tarefa que acabou de ser editada.
 function atualizar(editada) {
-  const i = tarefas.value.findIndex((t) => String(t.id) === String(editada.id))
+  const i = tarefas.value.findIndex(
+    (t) => String(t.id) === String(editada.id)
+  )
+
   if (i !== -1) tarefas.value[i] = editada
+}
+
+// Remove da lista a tarefa que foi excluída.
+function remover(id) {
+  tarefas.value = tarefas.value.filter(
+    (t) => String(t.id) !== String(id)
+  )
 }
 
 onMounted(async () => {
   const token = localStorage.getItem('token')
+
   if (!token) {
     erro.value = 'Faça login para ver suas tarefas.'
     carregando.value = false
@@ -35,9 +46,11 @@ onMounted(async () => {
     const r = await fetch(`${API}/tarefas`, {
       headers: { Authorization: `Bearer ${token}` },
     })
+
     if (r.ok) {
-      // mais recentes primeiro (o id cresce a cada tarefa criada)
-      tarefas.value = (await r.json()).sort((a, b) => Number(b.id) - Number(a.id))
+      tarefas.value = (await r.json()).sort(
+        (a, b) => Number(b.id) - Number(a.id)
+      )
     } else if (r.status === 401) {
       localStorage.removeItem('token')
       erro.value = 'Sua sessão expirou. Faça login novamente.'
@@ -61,18 +74,24 @@ onMounted(async () => {
 
     <template v-else>
       <div class="row g-2">
-        <!-- bloco "+" : sempre o primeiro, para quem está logado -->
+        <!-- Bloco de criação de tarefa -->
         <div class="col-6 col-md-4">
           <NovaTarefa @criada="adicionar" />
         </div>
 
-        <div v-for="t in tarefas" :key="t.id" class="col-6 col-md-4">
+        <!-- Lista de tarefas -->
+        <div
+          v-for="t in tarefas"
+          :key="t.id"
+          class="col-6 col-md-4"
+        >
           <Tarefa
             :id="t.id"
             :titulo="t.titulo"
             :descricao="t.descricao"
             :agendado="t.agendado_para"
             @atualizada="atualizar"
+            @excluida="remover"
           />
         </div>
       </div>

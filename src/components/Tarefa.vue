@@ -5,41 +5,43 @@ const props = defineProps({
   id: { type: [String, Number], required: true },
   titulo: { type: String, required: true },
   descricao: { type: String, default: '' },
-  agendado: { type: String, default: null }, // data ISO vinda da API (agendado_para)
+  agendado: { type: String, default: null },
 })
 
-const emit = defineEmits(['atualizada'])
+const emit = defineEmits(['atualizada', 'excluida'])
 
 const API = import.meta.env.VITE_API_URL
 
-// "18/12/2026 14:00" no fuso do navegador; vazio se não houver data
 const dataFormatada = computed(() => {
   if (!props.agendado) return ''
   const d = new Date(props.agendado)
   if (Number.isNaN(d.getTime())) return ''
-  return d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+  return d.toLocaleString('pt-BR', {
+    dateStyle: 'short',
+    timeStyle: 'short'
+  })
 })
 
-// relógio da tela: atualiza a cada 30s para a data ficar vermelha sozinha
 const agora = ref(Date.now())
 let relogio = null
+
 onMounted(() => {
   relogio = setInterval(() => (agora.value = Date.now()), 30_000)
 })
 
-// true quando existe data agendada e ela já passou
 const atrasada = computed(() => {
   if (!props.agendado) return false
   const d = new Date(props.agendado)
   return !Number.isNaN(d.getTime()) && d.getTime() < agora.value
 })
 
-// converte a data da API para o formato do <input type="datetime-local">
 function paraInputLocal(iso) {
   if (!iso) return ''
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return ''
+
   const p = (n) => String(n).padStart(2, '0')
+
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
 }
 
@@ -52,6 +54,7 @@ const eDescricao = ref('')
 const eAgendado = ref('')
 const erro = ref('')
 const salvando = ref(false)
+const excluindo = ref(false)
 
 function iniciarEdicao() {
   eTitulo.value = props.titulo
@@ -61,8 +64,47 @@ function iniciarEdicao() {
   editando.value = true
 }
 
+// ---------- exclusão ----------
+async function excluir() {
+  if (excluindo.value) return
+
+  const confirmou = window.confirm(
+    `Tem certeza de que deseja excluir a tarefa "${props.titulo}"?`
+  )
+
+  if (!confirmou) return
+
+  erro.value = ''
+  excluindo.value = true
+
+  try {
+    const r = await fetch(`${API}/tarefas/${props.id}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem('token')}`
+      }
+    })
+
+    if (r.ok || r.status === 404) {
+      emit('excluida', props.id)
+      aberto.value = false
+    } else if (r.status === 401) {
+      localStorage.removeItem('token')
+      erro.value = 'Sua sessão expirou. Faça login novamente.'
+    } else {
+      erro.value = 'Não foi possível excluir a tarefa. Tente novamente.'
+    }
+  } catch {
+    erro.value = 'Sem conexão com a API.'
+  } finally {
+    excluindo.value = false
+  }
+}
+
+// ---------- salvar edição ----------
 async function salvar() {
   if (salvando.value) return
+
   erro.value = ''
   salvando.value = true
 
@@ -73,11 +115,12 @@ async function salvar() {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${localStorage.getItem('token')}`,
       },
-      // null limpa a descrição ou a data
       body: JSON.stringify({
         titulo: eTitulo.value.trim(),
         descricao: eDescricao.value.trim() || null,
-        agendado_para: eAgendado.value ? new Date(eAgendado.value).toISOString() : null,
+        agendado_para: eAgendado.value
+          ? new Date(eAgendado.value).toISOString()
+          : null,
       }),
     })
 
@@ -102,13 +145,13 @@ async function salvar() {
 }
 
 const fechar = () => {
-  if (!salvando.value) aberto.value = false
+  if (!salvando.value && !excluindo.value) aberto.value = false
 }
+
 const onEsc = (e) => {
   if (e.key === 'Escape') fechar()
 }
 
-// Ao abrir: escuta o Esc e trava o scroll da página. Ao fechar: desfaz.
 watch(aberto, (v) => {
   if (v) {
     window.addEventListener('keydown', onEsc)
@@ -136,64 +179,144 @@ onBeforeUnmount(() => {
     @keydown.enter="aberto = true"
   >
     <h4 class="titulo"><u>{{ titulo }}</u></h4>
+
     <p class="descricao">{{ descricao }}</p>
-    <!-- sempre ocupa a linha, para os cards terem a mesma altura com ou sem data -->
-    <small class="data" :class="{ atrasada }" :title="dataFormatada && `Agendado para ${dataFormatada}`">
+
+    <small
+      class="data"
+      :class="{ atrasada }"
+      :title="dataFormatada && `Agendado para ${dataFormatada}`"
+    >
       <template v-if="dataFormatada">
-        <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>{{ dataFormatada }}
+        <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>
+        {{ dataFormatada }}
       </template>
     </small>
 
     <Teleport to="body">
-      <div v-if="aberto" class="overlay" @click.self="!editando && fechar()">
+      <div
+        v-if="aberto"
+        class="overlay"
+        @click.self="!editando && fechar()"
+      >
         <div class="modal-tarefa" role="dialog" aria-modal="true">
-          <button type="button" class="fechar" @click="fechar" aria-label="Fechar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+          <button
+            type="button"
+            class="fechar"
+            @click="fechar"
+            aria-label="Fechar"
+          >
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
 
-          <!-- visualização -->
+          <!-- visualização da tarefa -->
           <template v-if="!editando">
             <h4 class="modal-titulo"><u>{{ titulo }}</u></h4>
-            <p class="modal-descricao">{{ descricao || 'Sem descrição.' }}</p>
+
+            <p class="modal-descricao">
+              {{ descricao || 'Sem descrição.' }}
+            </p>
+
             <div class="modal-rodape">
-              <button type="button" class="botao editar" @click="iniciarEdicao">
-                <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Editar
-              </button>
-              <span v-if="dataFormatada" class="modal-data" :class="{ atrasada }">
-                <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>Agendado para {{ dataFormatada }}
+              <div class="acoes-tarefa">
+                <button
+                  type="button"
+                  class="botao editar"
+                  @click="iniciarEdicao"
+                >
+                  <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
+                  Editar
+                </button>
+
+                <button
+                  type="button"
+                  class="botao excluir"
+                  :disabled="excluindo"
+                  @click="excluir"
+                >
+                  <i class="bi bi-trash me-1" aria-hidden="true"></i>
+                  {{ excluindo ? 'Excluindo...' : 'Excluir' }}
+                </button>
+              </div>
+
+              <span
+                v-if="dataFormatada"
+                class="modal-data"
+                :class="{ atrasada }"
+              >
+                <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>
+                Agendado para {{ dataFormatada }}
               </span>
             </div>
           </template>
 
-          <!-- edição -->
+          <!-- formulário de edição -->
           <form v-else @submit.prevent="salvar">
             <h4 class="modal-titulo"><u>Editar tarefa</u></h4>
 
             <div class="row">
               <label for="ed-titulo">Título:</label>
-              <input id="ed-titulo" v-model="eTitulo" type="text" minlength="2" maxlength="50" required>
+              <input
+                id="ed-titulo"
+                v-model="eTitulo"
+                type="text"
+                minlength="2"
+                maxlength="50"
+                required
+              >
               <p class="dica">* <u>De 2 a 50 caracteres</u></p>
             </div>
+
             <div class="row">
               <label for="ed-descricao">Descrição (opcional):</label>
-              <textarea id="ed-descricao" v-model="eDescricao" rows="4" maxlength="1000"></textarea>
+              <textarea
+                id="ed-descricao"
+                v-model="eDescricao"
+                rows="4"
+                maxlength="1000"
+              ></textarea>
             </div>
+
             <div class="row">
               <label for="ed-data">Agendar para (opcional):</label>
-              <input id="ed-data" v-model="eAgendado" type="datetime-local">
+              <input
+                id="ed-data"
+                v-model="eAgendado"
+                type="datetime-local"
+              >
             </div>
 
             <p v-if="erro" class="erro" role="alert">
-              <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>{{ erro }}
+              <i
+                class="bi bi-exclamation-triangle-fill me-1"
+                aria-hidden="true"
+              ></i>
+              {{ erro }}
             </p>
 
             <div class="row justify-content-center">
-              <button type="submit" :disabled="salvando" class="botao d-block text-center col-10 col-md-6">
+              <button
+                type="submit"
+                :disabled="salvando"
+                class="botao d-block text-center col-10 col-md-6"
+              >
                 <template v-if="salvando">Salvando...</template>
-                <template v-else><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Salvar</template>
+                <template v-else>
+                  <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
+                  Salvar
+                </template>
               </button>
             </div>
+
             <div class="row justify-content-center">
-              <button type="button" class="btn btn-link" :disabled="salvando" @click="editando = false">
-                <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancelar
+              <button
+                type="button"
+                class="btn btn-link"
+                :disabled="salvando"
+                @click="editando = false"
+              >
+                <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+                Cancelar
               </button>
             </div>
           </form>
@@ -222,7 +345,6 @@ onBeforeUnmount(() => {
   }
 }
 
-/* Título: sempre 2 linhas de altura */
 .titulo {
   --linhas: 2;
   line-height: 1.2em;
@@ -237,7 +359,6 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 
-/* Descrição: altura fixa + corte com "..." */
 .descricao {
   --linhas: 3;
   line-height: 1.4em;
@@ -258,7 +379,6 @@ onBeforeUnmount(() => {
   }
 }
 
-/* Data agendada: canto inferior direito, pequena */
 .data {
   align-self: flex-end;
   margin-top: auto;
@@ -269,7 +389,6 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 
-/* Prazo vencido: data e hora em vermelho */
 .atrasada {
   color: var(--d_red);
   opacity: 1;
@@ -308,10 +427,9 @@ onBeforeUnmount(() => {
 .modal-descricao {
   text-align: left;
   margin: 0;
-  white-space: pre-wrap; /* mantém as quebras de linha do texto original */
+  white-space: pre-wrap;
 }
 
-/* Rodapé do modal: botão Editar à esquerda, data agendada à direita (tamanho mediano) */
 .modal-rodape {
   display: flex;
   align-items: center;
@@ -327,13 +445,33 @@ onBeforeUnmount(() => {
   opacity: 0.8;
 }
 
-.editar {
+.acoes-tarefa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1vh;
+}
+
+.editar,
+.excluir {
   border: none;
   font-size: 1rem;
   padding: 1vh 2.5vh;
 }
 
-/* ---- formulário de edição: mesmo estilo do login ---- */
+.excluir {
+  background: var(--red);
+}
+
+.excluir:hover {
+  background: var(--red);
+}
+
+.excluir:disabled {
+  opacity: 60%;
+  cursor: wait;
+}
+
+/* Formulário de edição */
 .row {
   padding-bottom: 1vh;
 }

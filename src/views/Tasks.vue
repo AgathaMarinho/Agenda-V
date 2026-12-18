@@ -17,6 +17,12 @@ function adicionar(nova) {
   tarefas.value.unshift(nova)
 }
 
+// troca na lista a tarefa que acabou de ser editada
+function atualizar(editada) {
+  const i = tarefas.value.findIndex((t) => String(t.id) === String(editada.id))
+  if (i !== -1) tarefas.value[i] = editada
+}
+
 onMounted(async () => {
   const token = localStorage.getItem('token')
   if (!token) {
@@ -61,7 +67,13 @@ onMounted(async () => {
         </div>
 
         <div v-for="t in tarefas" :key="t.id" class="col-6 col-md-4">
-          <Tarefa :titulo="t.titulo" :descricao="t.descricao" :agendado="t.agendado_para" />
+          <Tarefa
+            :id="t.id"
+            :titulo="t.titulo"
+            :descricao="t.descricao"
+            :agendado="t.agendado_para"
+            @atualizada="atualizar"
+          />
         </div>
       </div>
 

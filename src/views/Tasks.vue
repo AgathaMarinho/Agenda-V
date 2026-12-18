@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { titulo } from '@/components/export'
 import Header from '@/components/Header.vue'
 import Tarefa from '@/components/Tarefa.vue'
+import NovaTarefa from '@/components/NovaTarefa.vue'
 
 titulo.value = 'Tarefas'
 
@@ -10,6 +11,11 @@ const API = import.meta.env.VITE_API_URL
 const tarefas = ref([])
 const carregando = ref(true)
 const erro = ref('')
+
+// a tarefa recém-criada entra logo depois do bloco "+"
+function adicionar(nova) {
+  tarefas.value.unshift(nova)
+}
 
 onMounted(async () => {
   const token = localStorage.getItem('token')
@@ -24,7 +30,8 @@ onMounted(async () => {
       headers: { Authorization: `Bearer ${token}` },
     })
     if (r.ok) {
-      tarefas.value = await r.json()
+      // mais recentes primeiro (o id cresce a cada tarefa criada)
+      tarefas.value = (await r.json()).sort((a, b) => Number(b.id) - Number(a.id))
     } else if (r.status === 401) {
       localStorage.removeItem('token')
       erro.value = 'Sua sessão expirou. Faça login novamente.'
@@ -45,13 +52,23 @@ onMounted(async () => {
   <div class="lista">
     <p v-if="carregando">Carregando...</p>
     <p v-else-if="erro">{{ erro }}</p>
-    <p v-else-if="!tarefas.length">Você ainda não tem tarefas.</p>
 
-    <div v-else class="row g-2">
-      <div v-for="t in tarefas" :key="t.id" class="col-6 col-md-4">
-        <Tarefa :titulo="t.titulo" :descricao="t.descricao" />
+    <template v-else>
+      <div class="row g-2">
+        <!-- bloco "+" : sempre o primeiro, para quem está logado -->
+        <div class="col-6 col-md-4">
+          <NovaTarefa @criada="adicionar" />
+        </div>
+
+        <div v-for="t in tarefas" :key="t.id" class="col-6 col-md-4">
+          <Tarefa :titulo="t.titulo" :descricao="t.descricao" />
+        </div>
       </div>
-    </div>
+
+      <p v-if="!tarefas.length" class="mt-3">
+        Você ainda não tem tarefas. Clique no bloco com o "+" para criar a primeira.
+      </p>
+    </template>
   </div>
 </template>
 

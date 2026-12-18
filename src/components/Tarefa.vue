@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 
 const props = defineProps({
   id: { type: [String, Number], required: true },
@@ -18,6 +18,20 @@ const dataFormatada = computed(() => {
   const d = new Date(props.agendado)
   if (Number.isNaN(d.getTime())) return ''
   return d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+})
+
+// relógio da tela: atualiza a cada 30s para a data ficar vermelha sozinha
+const agora = ref(Date.now())
+let relogio = null
+onMounted(() => {
+  relogio = setInterval(() => (agora.value = Date.now()), 30_000)
+})
+
+// true quando existe data agendada e ela já passou
+const atrasada = computed(() => {
+  if (!props.agendado) return false
+  const d = new Date(props.agendado)
+  return !Number.isNaN(d.getTime()) && d.getTime() < agora.value
 })
 
 // converte a data da API para o formato do <input type="datetime-local">
@@ -107,6 +121,7 @@ watch(aberto, (v) => {
 })
 
 onBeforeUnmount(() => {
+  clearInterval(relogio)
   window.removeEventListener('keydown', onEsc)
   document.body.style.overflow = ''
 })
@@ -123,7 +138,7 @@ onBeforeUnmount(() => {
     <h4 class="titulo"><u>{{ titulo }}</u></h4>
     <p class="descricao">{{ descricao }}</p>
     <!-- sempre ocupa a linha, para os cards terem a mesma altura com ou sem data -->
-    <small class="data" :title="dataFormatada && `Agendado para ${dataFormatada}`">
+    <small class="data" :class="{ atrasada }" :title="dataFormatada && `Agendado para ${dataFormatada}`">
       <template v-if="dataFormatada">
         <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>{{ dataFormatada }}
       </template>
@@ -142,7 +157,7 @@ onBeforeUnmount(() => {
               <button type="button" class="botao editar" @click="iniciarEdicao">
                 <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Editar
               </button>
-              <span v-if="dataFormatada" class="modal-data">
+              <span v-if="dataFormatada" class="modal-data" :class="{ atrasada }">
                 <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>Agendado para {{ dataFormatada }}
               </span>
             </div>
@@ -252,6 +267,13 @@ onBeforeUnmount(() => {
   line-height: 1.2em;
   opacity: 0.75;
   white-space: nowrap;
+}
+
+/* Prazo vencido: data e hora em vermelho */
+.atrasada {
+  color: var(--d_red);
+  opacity: 1;
+  font-weight: bold;
 }
 
 /* ---------- Modal ---------- */

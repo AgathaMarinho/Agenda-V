@@ -24,6 +24,7 @@ function smallTalk_RND(){
 const saudacao = set_turno()
 const nome = ref('')
 const logado = ref(!!localStorage.getItem('token'))
+const concluidas = ref(0)
 const smallTalk = smallTalkChance[smallTalk_RND()]
 
 onMounted(async () => {
@@ -34,7 +35,11 @@ onMounted(async () => {
     const r = await fetch(`${API}/usuarios/me`, {
       headers: { Authorization: `Bearer ${token}` },
     })
-    if (r.ok) nome.value = (await r.json()).nome
+    if (r.ok) {
+      const u = await r.json()
+      nome.value = u.nome
+      concluidas.value = u.tarefas_concluidas ?? 0
+    }
     else if (r.status === 401) { // token expirado
       localStorage.removeItem('token')
       logado.value = false
@@ -48,6 +53,7 @@ function sair() {
   localStorage.removeItem('token')
   logado.value = false
   nome.value = ''
+  concluidas.value = 0
 }
 
 const citacao = computed(() =>
@@ -63,6 +69,12 @@ const olaDenovo = computed(() =>
     <p>{{ citacao }}</p>
     <span v-if="!logado" class="d-block text-end"><u>~ Realize o login para aproveitar a plataforma</u></span>
     <span v-if="logado && nome" class="d-block text-end">{{ olaDenovo }}</span>
+
+    <div v-if="logado && nome" class="conquista" role="status">
+      <i class="bi bi-trophy-fill" aria-hidden="true"></i>
+      <span class="numero">{{ concluidas }}</span>
+      <span class="rotulo">{{ concluidas === 1 ? 'tarefa concluída' : 'tarefas concluídas' }}</span>
+    </div>
 
     <div class="row g-2 mt-4 justify-content-center">
         <div class="col-md-1"><!-- é só um espaçador--></div>
@@ -102,6 +114,34 @@ p {
 }
 
 .botao{ /* por algum motivo o botão só fica branco assim, mesmo estando no mais.css */
+  color: white;
+}
+
+.conquista {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2vh;
+  margin-top: 3vh;
+  padding: 1.5vh 2vh;
+  background: var(--d_blue);
+  border-radius: 0 2vh 0 2vh;
+  color: white;
+}
+
+.conquista .bi {
+  font-size: 2rem;
+  color: var(--yellow);
+}
+
+.conquista .numero {
+  font-size: 2rem;
+  font-weight: bold;
+  color: white;
+}
+
+.conquista .rotulo {
+  font-size: 1.1rem;
   color: white;
 }
 

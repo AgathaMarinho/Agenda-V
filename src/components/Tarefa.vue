@@ -1,4 +1,3 @@
-
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 
@@ -9,7 +8,7 @@ const props = defineProps({
   agendado: { type: String, default: null },
 })
 
-const emit = defineEmits(['atualizada', 'excluida'])
+const emit = defineEmits(['atualizada', 'excluida', 'concluida'])
 
 const API = import.meta.env.VITE_API_URL
 
@@ -65,6 +64,7 @@ const eAgendado = ref('')
 const erro = ref('')
 const salvando = ref(false)
 const excluindo = ref(false)
+const concluindo = ref(false)
 const carregandoLembretes = ref(false)
 
 // ---------- lembretes ----------
@@ -337,6 +337,39 @@ async function excluir() {
   }
 }
 
+// ---------- conclusão da tarefa ----------
+
+// Concluir exclui a tarefa e soma 1 ao contador de conquistas.
+async function concluir() {
+  if (concluindo.value || excluindo.value) return
+
+  erro.value = ''
+  concluindo.value = true
+
+  try {
+    const r = await fetch(`${API}/tarefas/${props.id}/concluir`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+    })
+
+    if (r.ok || r.status === 404) {
+      emit('concluida', props.id)
+      aberto.value = false
+    } else if (r.status === 401) {
+      localStorage.removeItem('token')
+      erro.value = 'Sua sessão expirou. Faça login novamente.'
+    } else {
+      erro.value = 'Não foi possível concluir a tarefa. Tente novamente.'
+    }
+  } catch {
+    erro.value = 'Sem conexão com a API.'
+  } finally {
+    concluindo.value = false
+  }
+}
+
 // ---------- salvar edição ----------
 
 async function salvar() {
@@ -475,6 +508,16 @@ async function salvar() {
 
             <div class="modal-rodape">
               <div class="acoes-tarefa">
+                <button
+                  type="button"
+                  class="botao concluir"
+                  :disabled="concluindo || excluindo"
+                  @click="concluir"
+                >
+                  <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                  {{ concluindo ? 'Concluindo...' : 'Concluir' }}
+                </button>
+
                 <button
                   type="button"
                   class="botao editar"
@@ -782,11 +825,21 @@ async function salvar() {
   gap: 1vh;
 }
 
+.concluir,
 .editar,
 .excluir {
   border: none;
   font-size: 1rem;
   padding: 1vh 2.5vh;
+}
+
+.concluir {
+  background: var(--d_green);
+}
+
+.concluir:disabled {
+  opacity: 60%;
+  cursor: wait;
 }
 
 .excluir {

@@ -92,6 +92,7 @@ onMounted(async () => {
             :agendado="t.agendado_para"
             @atualizada="atualizar"
             @excluida="remover"
+            @concluida="remover"
           />
         </div>
       </div>

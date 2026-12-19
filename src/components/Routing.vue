@@ -40,7 +40,7 @@ svg:hover{
 svg{
     border: 100px;
     margin: 0.8vh;
-    opacity: 30%;
+    opacity: 50%;
     width: 6vh;
     filter: drop-shadow(2px 2px 2px black);
 }
@@ -49,7 +49,7 @@ div {
     z-index: 3;
     margin: 1.5vh;
     max-width: fit-content;
-    color: var(--l_gray);
+    color: white;
     position: fixed;
     bottom: 0;
     align-self: center;
